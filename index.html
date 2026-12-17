@@ -1,0 +1,162 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CINE GEN AI | Video Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080610;color:white;font-family:Arial,sans-serif}
+header{padding:20px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292039}
+.logo{font-size:23px;font-weight:900;color:#c084fc}
+.logo span{color:white}
+.status{color:#86efac;font-size:12px}
+main{max-width:950px;margin:55px auto;padding:20px}
+.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:clamp(34px,7vw,58px);margin:0 0 15px}
+.hero h1 span{color:#bd70ff}
+.hero p{color:#aaa;line-height:1.7}
+.panel{background:#141020;border:1px solid #332447;border-radius:20px;padding:25px}
+label{display:block;font-weight:bold;margin-bottom:12px}
+textarea{width:100%;height:145px;background:#090812;color:white;border:1px solid #423052;border-radius:12px;padding:16px;font-size:15px;resize:vertical}
+textarea:focus{outline:1px solid #bd70ff}
+button{width:100%;padding:17px;margin-top:18px;border:0;border-radius:12px;background:linear-gradient(90deg,#8635d1,#bd70ff);color:white;font-weight:bold;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5}
+.hint{color:#999;font-size:12px;line-height:1.6}
+#message{color:#d8b4fe;text-align:center;margin:20px 0;line-height:1.6}
+.preview{background:#090812;border:1px solid #332447;padding:18px;border-radius:15px;text-align:center;margin-top:20px}
+video{width:100%;max-height:450px;border-radius:10px;background:#000}
+#download{display:none;color:#d8b4fe;display:none;margin:15px}
+footer{text-align:center;padding:30px;color:#777;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CINE GEN <span>AI</span></div>
+ <div class="status">● AI STUDIO ONLINE</div>
+</header>
+
+<main>
+ <section class="hero">
+  <h1>Imagine It. <span>Generate It.</span></h1>
+  <p>Create cinematic AI videos from simple text prompts.<br>Your imagination is your only limit.</p>
+ </section>
+
+ <section class="panel">
+  <label for="prompt">Describe your dream video</label>
+  <textarea id="prompt" placeholder="Example: A luxury Lamborghini driving through a futuristic city at night, cinematic lighting, ultra realistic, 4K..."></textarea>
+
+  <button id="generate">✦ GENERATE VIDEO</button>
+  <p class="hint">Powered by Replicate. Generation may take several minutes and may incur API charges.</p>
+
+  <div id="message">Your studio is ready. Enter a prompt to begin.</div>
+
+  <div class="preview">
+   <h3>Your Creation</h3>
+   <div id="empty">Your generated video will appear here.</div>
+   <video id="video" controls playsinline style="display:none"></video>
+   <p><a id="download" download="cine-gen-video.mp4">↓ Download your video</a></p>
+  </div>
+ </section>
+</main>
+
+<footer>CINE GEN AI · YOUR CREATIVE WORLD</footer>
+
+<script>
+const WORKER_URL = "https://cine-gen-ai-api.jmmuiruri108.workers.dev";
+
+const promptBox = document.getElementById("prompt");
+const button = document.getElementById("generate");
+const message = document.getElementById("message");
+const video = document.getElementById("video");
+const empty = document.getElementById("empty");
+const download = document.getElementById("download");
+
+function showMessage(text){
+  message.textContent = text;
+}
+
+function getVideoUrl(output){
+  if(typeof output === "string") return output;
+  if(Array.isArray(output)){
+    return output.find(x => typeof x === "string") || "";
+  }
+  if(output && typeof output.url === "string") return output.url;
+  return "";
+}
+
+async function generateVideo(){
+  const prompt = promptBox.value.trim();
+
+  if(!prompt){
+    showMessage("Please describe your video first.");
+    return;
+  }
+
+  button.disabled = true;
+  video.style.display = "none";
+  download.style.display = "none";
+  empty.style.display = "block";
+
+  try{
+    showMessage("Connecting to the AI engine...");
+
+    const response = await fetch(WORKER_URL + "/api/generate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    });
+
+    let result = await response.json();
+
+    if(!response.ok) throw new Error(result.error || "Generation request failed.");
+
+    let attempts = 0;
+
+    while(result.status === "starting" || result.status === "processing"){
+      if(!result.id) throw new Error("Missing generation ID.");
+
+      attempts++;
+      if(attempts > 120) throw new Error("Generation is taking too long. Please check again later.");
+
+      showMessage("Creating your video... Please wait. " + attempts);
+      await new Promise(resolve => setTimeout(resolve,5000));
+
+      const statusResponse = await fetch(
+        WORKER_URL + "/api/status/" + encodeURIComponent(result.id)
+      );
+
+      result = await statusResponse.json();
+
+      if(!statusResponse.ok) throw new Error(result.error || "Status check failed.");
+    }
+
+    if(result.status !== "succeeded"){
+      throw new Error(result.error || "Video generation failed.");
+    }
+
+    const videoUrl = getVideoUrl(result.output);
+
+    if(!videoUrl) throw new Error("The model did not return a video URL.");
+
+    video.src = videoUrl;
+    video.style.display = "block";
+    empty.style.display = "none";
+    download.href = videoUrl;
+    download.style.display = "inline-block";
+
+    showMessage("Your video is ready! 🎉");
+
+  }catch(error){
+    showMessage("Error: " + error.message);
+  }finally{
+    button.disabled = false;
+  }
+}
+
+button.addEventListener("click",generateVideo);
+</script>
+</body>
+</html>
