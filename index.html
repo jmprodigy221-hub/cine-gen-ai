@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CINE GEN AI — Video Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090912;color:#fff;font-family:Arial,sans-serif}
+header{padding:18px 6%;display:flex;justify-content:space-between;align-items:center;background:#11111d;border-bottom:1px solid #29243b}
+.logo{font-size:23px;font-weight:900;color:#bd70ff}
+.logo span{color:white}
+.tag{font-size:12px;color:#c4a4df}
+main{max-width:1050px;margin:auto;padding:35px 18px}
+h1{font-size:34px;margin-bottom:8px}
+.sub{color:#aaa;margin-bottom:28px}
+.panel{background:#151522;border:1px solid #302642;border-radius:16px;padding:22px;margin-bottom:20px}
+label{display:block;margin:17px 0 8px;font-weight:bold}
+textarea,select,input{width:100%;background:#0c0c16;color:white;border:1px solid #393149;border-radius:9px;padding:13px;font-size:15px}
+textarea{min-height:130px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+button{border:0;border-radius:10px;padding:14px 20px;font-weight:bold;cursor:pointer}
+.primary{background:linear-gradient(100deg,#8c42dc,#c16cff);color:white;width:100%;font-size:16px;margin-top:20px}
+.secondary{background:#302442;color:white}
+.preview{min-height:160px;border:1px dashed #59436d;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#b9a7c8}
+video{width:100%;max-height:420px;border-radius:12px;background:#000}
+small{color:#aaa;line-height:1.5}
+footer{text-align:center;color:#777;padding:25px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CINE <span>GEN AI</span></div>
+ <div class="tag">AI VIDEO STUDIO</div>
+</header>
+<main>
+<h1>Create videos with AI ✨</h1>
+<p class="sub">Turn your ideas and scripts into engaging videos.</p>
+
+<section class="panel">
+ <h2>🎬 Create your video</h2>
+ <label for="prompt">What video do you want to create?</label>
+ <textarea id="prompt" placeholder="Example: Create a cinematic video about a young person achieving their dreams..."></textarea>
+
+ <label for="script">Your video script (optional)</label>
+ <textarea id="script" placeholder="Paste your narration or video script here..."></textarea>
+
+ <div class="grid">
+  <div>
+   <label for="format">Video format</label>
+   <select id="format">
+    <option value="9:16">TikTok / YouTube Shorts (Vertical)</option>
+    <option value="16:9">YouTube (Landscape)</option>
+    <option value="1:1">Instagram (Square)</option>
+   </select>
+  </div>
+  <div>
+   <label for="style">Video style</label>
+   <select id="style">
+    <option>Cinematic</option>
+    <option>Realistic</option>
+    <option>Cartoon</option>
+    <option>Documentary</option>
+    <option>Relaxing</option>
+   </select>
+  </div>
+ </div>
+
+ <label for="voice">Narration preference</label>
+ <select id="voice">
+  <option>Male voice</option>
+  <option>Female voice</option>
+  <option>No narration</option>
+ </select>
+
+ <button class="primary" onclick="createProject()">Create video project →</button>
+ <p><small>This first version prepares your video project. We will connect the actual video, voice and editing engines in the next stages.</small></p>
+</section>
+
+<section class="panel">
+ <h2>🎞️ Your video workspace</h2>
+ <div id="preview" class="preview">Your video preview will appear here.</div>
+ <div id="details"></div>
+</section>
+</main>
+<footer>CINE GEN AI © 2026 · Create beyond imagination</footer>
+
+<script>
+function createProject(){
+ const prompt=document.getElementById('prompt').value.trim();
+ const script=document.getElementById('script').value.trim();
+ if(!prompt&&!script){
+  alert('Please enter a video idea or script first.');
+  return;
+ }
+ const format=document.getElementById('format').value;
+ const style=document.getElementById('style').value;
+ const voice=document.getElementById('voice').value;
+ document.getElementById('preview').textContent='Your project is ready for the next production stage.';
+ document.getElementById('details').innerHTML=
+ '<h3>Project details</h3><p><b>Idea:</b> '+escapeText(prompt||script)+'</p>'+
+ '<p><b>Format:</b> '+format+'</p>'+
+ '<p><b>Style:</b> '+style+'</p>'+
+ '<p><b>Voice:</b> '+voice+'</p>';
+}
+function escapeText(value){
+ const el=document.createElement('div');
+ el.textContent=value;
+ return el.innerHTML;
+}
+</script>
+</body>
+</html>
